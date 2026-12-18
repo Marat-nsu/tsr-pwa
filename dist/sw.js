@@ -1,4 +1,4 @@
-const key='tsr-v3',assets=['./index.html','./app.js','./course.js','./manifest.webmanifest','./192.png','./180.png','./512.png']
+const key='tsr-v4',assets=['./index.html','./app.js','./course.js','./manifest.webmanifest','./192.png','./180.png','./512.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('tsr-')&&k!==key)await caches.delete(k);await self.clients.claim()})()))
 self.addEventListener('fetch',e=>{
