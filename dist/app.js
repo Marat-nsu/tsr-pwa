@@ -10,11 +10,14 @@ const button=(txt,fn,cls='')=>'<button class="btn '+cls+'" onclick="'+fn+'">'+tx
 const back=(link,txt)=>'<a class="back" href="#'+link+'">← '+txt+'</a>'
 const num=i=>'0'+(i+1)
 const chart='<svg viewBox="0 0 180 220" aria-hidden="true"><defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#fff" opacity=".14" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><g transform="rotate(32 95 110)"><path d="M95 -30V260" stroke="#fff" stroke-width="2"/><path d="M76 -30V260M114 -30V260" stroke="#fff" stroke-dasharray="4 5" opacity=".55"/>'+Array.from({length:34},(_,i)=>'<circle cx="'+(95+(i%2?1:-1)*(20+i*19%47))+'" cy="'+(22+i*43%175)+'" r="'+(3+i%3)+'" fill="'+(i%2?'#ffaf7c':'#d3f792')+'"/>').join('')+'</g></svg>'
+const core=all.filter(q=>q.i<7)
+const pool=()=>state.extra?all:core
+function setExtra(enabled){state.extra=enabled;save();render(false)}
 function home(){
-let next=course.findIndex((c,i)=>!state.read[i]);if(state.last!=null&&!state.read[state.last])next=state.last;if(next<0)next=0
-return '<div class="hero">'+chart+'<div class="tag">7 лекций · 54 вопроса</div><h1>Теория<br>статистических<br>решений</h1><a class="btn" href="#l'+next+'">'+(state.last!=null?'Продолжить':'Начать')+' →</a></div>'+
-'<div class="line"><b>Верные ответы</b><span>'+count(all)+' из 54</span></div>'+bar(count(all),54)+
-'<h2>Лекции</h2><div class="list">'+course.map((c,i)=>'<a class="row" href="#l'+i+'"><span class="num">'+num(i)+'</span><span><b>'+c.name+'</b><small>'+c.sub+'</small><small>'+(state.read[i]?'Прочитано · ':'')+count(c.qs)+' из '+c.qs.length+' верно</small></span><span class="chev">›</span></a>').join('')+'</div><small>По лекциям В. М. Неделько · ИМ СО РАН</small>'
+let next=course.slice(0,7).findIndex((c,i)=>!state.read[i]);if(state.last!=null&&!state.read[state.last])next=state.last;if(next<0)next=0
+return '<div class="hero">'+chart+'<div class="tag">7 основных + 2 дополнительных</div><h1>Теория<br>статистических<br>решений</h1><a class="btn" href="#l'+next+'">'+(state.last!=null?'Продолжить':'Начать')+' →</a></div>'+
+'<div class="line"><b>Основные темы</b><span>'+count(core)+' из 54</span></div>'+bar(count(core),54)+
+'<h2>Лекции</h2><div class="list">'+course.map((c,i)=>(i===7?'</div><h2>Дополнительно</h2><p class="dim">Лекции 8 и 9 можно включить в общую тренировку.</p><div class="list">':'')+'<a class="row" href="#l'+i+'"><span class="num">'+num(i)+'</span><span><b>'+c.name+'</b><small>'+c.sub+'</small><small>'+(state.read[i]?'Прочитано · ':'')+count(c.qs)+' из '+c.qs.length+' верно</small></span><span class="chev">›</span></a>').join('')+'</div><small>По лекциям В. М. Неделько · ИМ СО РАН</small>'
 }
 let review=false
 function study(i,n){
@@ -37,7 +40,7 @@ function lesson(i){
  </div>`
  const heading=back('home','Все лекции')+`<div class="tag">Лекция ${num(i)} · слайды ${c.pages}</div><h1>${c.name}</h1>`+tabs
  const testsHtml='<div class="row">'+button('Тест · '+c.qs.length,'start('+i+',false)')+button('Устно','start('+i+',true)','light')+'</div>'
- const finish=button(state.read[i]?'✓ Прочитано':'Отметить прочитанным','mark('+i+')','light')+'<a class="btn" href="#'+(i===6?'tests':'l'+(i+1))+'">'+(i===6?'К общему тесту':'Дальше · '+course[i+1]?.name)+' →</a>'
+ const finish=button(state.read[i]?'✓ Прочитано':'Отметить прочитанным','mark('+i+')','light')+'<a class="btn" href="#'+((i===6||i===8)?'tests':'l'+(i+1))+'">'+((i===6||i===8)?'К общему тесту':'Дальше · '+course[i+1]?.name)+' →</a>'
  if(review)return heading+testsHtml+topics.map(([t,,,,,a],j)=>`<article><h3>${t}</h3><p>${a}</p><button class="jump" onclick="study(${i},${j})">Разобрать пример →</button></article>`).join('')+finish
  const contents=`<details class="contents"><summary>Тема ${n+1} из ${topics.length} · Содержание</summary>${topics.map(([t],j)=>`<button onclick="study(${i},${j})">${j+1}. ${t}</button>`).join('')}</details>`
  const page=`<section class="study"><h2>${title}</h2><p>${idea}</p>
@@ -55,9 +58,9 @@ let a=filtered()
 document.querySelector('#results').innerHTML=a.length?'<div class="row">'+button('Тест · '+a.length,'start(-1,false)')+button('Устно','start(-1,true)','light')+'</div><div class="list">'+a.map(q=>'<button onclick="single(\''+q.id+'\')"><span class="question">'+q.q+'</span><small>Лекция '+num(q.i)+' · '+(s[q.id]===1?'Верно':s[q.id]?'Повторить':'Без ответа')+' ›</small></button>').join('')+'</div>':'<p class="center">Нет подходящих вопросов</p>'
 }
 function bank(){return '<h1>Все вопросы</h1><p class="dim">Нажми на вопрос для устной проверки.</p><input type="search" placeholder="Поиск по вопросам" aria-label="Поиск" oninput="term=this.value;results()"><div class="row"><select aria-label="Лекция" onchange="cat=this.value;results()"><option value="">Все лекции</option>'+course.map((c,i)=>'<option value="'+i+'">'+num(i)+' · '+c.name+'</option>').join('')+'</select><select aria-label="Статус" onchange="filter=this.value;results()"><option value="">Все статусы</option><option value="-1">Ошибки</option><option value="0">Без ответа</option><option value="1">Верно</option></select></div><div id="results"></div>'}
-function tests(){let n=count(all,-1);return '<h1>Тренировка</h1><p class="dim">Вопросы каждый раз перемешиваются.</p>'+(run&&run.pos<run.ids.length?button('Продолжить · '+(run.pos+1)+' из '+run.ids.length,'goQuiz()','light'):'')+'<div class="card"><h3>Как на экзамене</h3><p>Один случайный вопрос. Ответь одним предложением и сверься с образцом.</p>'+button('Вытянуть вопрос','start(-2,true)')+'</div>'+[['Все темы','54 вопроса по семи лекциям',-3],['Быстрый раунд','10 случайных вопросов',-4],['Работа над ошибками',n?'Осталось повторить · '+n:'Ошибок пока нет',-5]].map(([t,d,k])=>'<div class="card"><h3>'+t+'</h3><p class="dim">'+d+'</p>'+(k===-5&&!n?'':'<div class="row">'+button('Тест','start('+k+',false)')+button('Устно','start('+k+',true)','light')+'</div>')+'</div>').join('')}
+function tests(){let n=count(pool(),-1);return '<h1>Тренировка</h1><label class="row card"><input type="checkbox" style="width:22px;height:22px;margin:0;accent-color:#184e3e" onchange="setExtra(this.checked)" '+(state.extra?'checked':'')+'><span>Включить лекции 8 и 9<br><small>В новых раундах · '+(state.extra?'70 вопросов':'54 вопроса')+'</small></span></label>'+(run&&run.pos<run.ids.length?button('Продолжить · '+(run.pos+1)+' из '+run.ids.length,'goQuiz()','light'):'')+'<div class="card"><h3>Как на экзамене</h3><p>Один случайный вопрос. Ответь одним предложением и сверься с образцом.</p>'+button('Вытянуть вопрос','start(-2,true)')+'</div>'+[['Полный тест',state.extra?'70 вопросов по девяти лекциям':'54 вопроса по семи лекциям',-3],['Быстрый раунд','10 случайных вопросов',-4],['Работа над ошибками',n?'Осталось повторить · '+n:'Ошибок пока нет',-5]].map(([t,d,k])=>'<div class="card"><h3>'+t+'</h3><p class="dim">'+d+'</p>'+(k===-5&&!n?'':'<div class="row">'+button('Тест','start('+k+',false)')+button('Устно','start('+k+',true)','light')+'</div>')+'</div>').join('')}
 function start(k,mode){
-let a=k>=0?course[k].qs:k===-1?filtered():k===-5?all.filter(q=>s[q.id]===-1):all
+let a=k>=0?course[k].qs:k===-1?filtered():k===-5?pool().filter(q=>s[q.id]===-1):pool()
 begin(shuffle(a).slice(0,k===-2?1:k===-4?10:a.length),mode)
 }
 function single(id){begin([all.find(q=>q.id===id)],true)}
@@ -76,7 +79,7 @@ return head+'<div class="line"><b>'+ (mode?'Устный ответ':'Тест')
 (done?'<div role="status" class="answer '+(pick?'bad':'good')+'">'+(pick?'Добавлено в ошибки':'Верно')+'</div>'+button(pos===n-1?'Результат':'Дальше →','next()')+'<details><summary>Посмотреть конспект</summary>'+course[q.i].notes.map(([t,,,,,p])=>'<article><b>'+t+'</b><p>'+p+'</p></article>').join('')+'</details>':'')+'</div>'
 }
 function render(top=true){
-let h=location.hash.slice(1)||'home',l=/^l[0-6]$/.test(h)
+let h=location.hash.slice(1)||'home',l=/^l[0-8]$/.test(h)
 root.innerHTML='<header><a class="row" href="#home"><img src="192.png" alt="">ТСР / Экзамен</a><button aria-label="Об установке" onclick="location.hash=\'help\'">?</button></header>'+(l?lesson(+h[1]):h==='bank'?bank():h==='tests'?tests():h==='quiz'?quiz():h==='help'?back('home','К лекциям')+'<h1>На телефоне</h1><div class="card"><p><b>iPhone</b> · В Safari нажми «Поделиться» → «На экран Домой».</p><p><b>Android</b> · В меню Chrome выбери «Добавить на главный экран» → «Установить».</p><p>Открой приложение с иконки при подключении к сети. Прогресс хранится только в этом браузере или установленном приложении. Учитывается последний ответ на каждый вопрос.</p><p id="offline">Проверяю доступность офлайн…</p></div>':home())
 if(!local)root.insertAdjacentHTML('beforeend','<small>Хранилище недоступно. Прогресс сохранится только до закрытия страницы.</small>');if(h==='bank'){root.querySelector('input').value=term;let a=root.querySelectorAll('select');a[0].value=cat;a[1].value=filter;results()}
 if(h==='help'&&'caches' in window)caches.match('./index.html').then(r=>{let p=document.querySelector('#offline');if(p)p.textContent=r?'Конспекты и тесты доступны офлайн.':'Офлайн-копия ещё не готова.'})
