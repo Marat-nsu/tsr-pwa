@@ -16,5 +16,28 @@
 .example p,.study .tag{margin:6px 0}
 .math{background:#edf1f9;color:#233c65;text-align:center;font-family:Georgia,serif;padding:12px 6px;border-radius:10px;margin-top:14px;overflow-wrap:anywhere}
 .study aside{background:#e2efd9;font-weight:500}
+
+.prompt{font-size:clamp(24px,5vw,32px);line-height:1.2;letter-spacing:-.7px;margin:22px 0}
+.hint,.proof p,.follow p,details.card p{line-height:1.55;margin:14px 0}
+.hint{color:#405e54}
+.pref{display:flex;align-items:center;font-size:15px;gap:12px;padding:8px 0}
+.pref input{width:21px;height:21px;flex-shrink:0;margin:0;accent-color:#184e3e}
+.outline{padding:0;list-style:none;counter-reset:points;border-radius:20px;background:white;border:1px solid #dfe6dc}
+.outline li{counter-increment:points;padding:16px 14px 16px 50px;position:relative;line-height:1.55}
+.outline li+li{border-top:1px solid #edf0ea}
+.outline li:before{content:counter(points);position:absolute;left:12px;top:15px;border-radius:50%;background:#e2efd9;color:#184e3e;width:27px;line-height:27px;text-align:center;font-weight:600}
+.equation{overflow-x:auto;background:#edf1f9;border-radius:14px;padding:16px 10px;color:#183661;font-size:18px;margin:10px 0}
+.equation math{width:max-content;margin:auto}
+.follow,.lab{padding:18px;background:#e3efdb;border-radius:20px;margin-top:18px}
+.follow h2{margin-top:8px;font-size:20px}
+.lab label,summary{font-weight:600}
+.lab input{padding:0;height:32px;accent-color:#184e3e}
+.lab .track{background:#fff;height:10px}
+.lab .track:nth-child(4) div{background:#cc7038}
+.lab p{font-size:14px;margin-bottom:0}
+#stage{scroll-margin:16px}
+.line small{white-space:nowrap}
+.hero .tag{position:relative;width:fit-content;background:#123e34}
+@media(max-width:390px){.hero .tag{font-size:10px}.row .btn{padding:13px 8px}.equation{font-size:16px}}
 </style>
-<main id="root"></main><nav id="nav"></nav><script src="course.js"></script><script src="app.js"></script></html>
+<main id="root"></main><nav id="nav"></nav><script src="course.js"></script><script src="vendor/katex.min.js"></script><script src="tickets.js"></script><script src="app.js"></script><script src="oral.js"></script></html>
