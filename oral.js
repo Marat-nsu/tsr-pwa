@@ -14,11 +14,11 @@ function dashboard(){
  <button class="btn" onclick="${resume?'location.hash=\'exam\'':'newRound()'}">${resume?'Продолжить · '+(r.pos+1)+' из '+r.ids.length:'Пробный экзамен'} →</button></section>
  <div class="line"><b>Могу объяснить</b><span>${mastered(list)} из ${list.length}</span></div>
  ${bar(mastered(list),list.length)}
- <p class="hint">В билете по вопросу из каждой лекции. Сначала ответь вслух, затем проверь себя по трём пунктам.</p>
+ <p class="hint">В билете по вопросу из каждой лекции. Ответь вслух парой предложений и сверься с образцом.</p>
  <label class="pref"><input type="checkbox" ${state.coreOnly?'':'checked'} onchange="state.coreOnly=!this.checked;save();render(false)">Включить лекции 8 и 9 в новые билеты</label>
  ${resume?oralButtons('Новый билет · '+n+' вопросов','newRound()'):''}
  ${hard().length?oralButtons('Повторить трудные · '+hard().length,'openRound(hard())'):''}
- <h2>Разборы по лекциям</h2>
+ <h2>Вопросы по темам</h2>
  <div class="list">${course.map((c,i)=>{
   const a=topicsFor(i)
   return `<a class="row" href="#oral${i}"><span class="num">${num(i)}</span><span><b>${c.name}</b><small>${mastered(a)} из ${a.length} · Устно${i>6?' · Дополнительно':''}</small></span><span class="chev">›</span></a>`
@@ -28,7 +28,7 @@ function dashboard(){
 function oralLecture(i){
  const a=topicsFor(i)
  return back('home','Все лекции')+`<div class="tag">Лекция ${num(i)}</div><h1>${course[i].name}</h1>
- <p class="hint">Выбери вопрос для разбора или попробуй ответить без подсказок.</p>
+ <p class="hint">Открой короткий ответ или попробуй ответить без подсказок.</p>
  ${button('Ответить на все вопросы','openRound(topicsFor('+i+'))')}
  <div class="list">${a.map(t=>`<a class="row" href="#topic${t.id}"><span class="num">${a.indexOf(t)+1}</span><span><b>${t.title}</b><small>${topicStatus(t)} · Слайды ${t.slides}</small></span><span class="chev">›</span></a>`).join('')}</div>
  <a class="btn light" href="#l${i}">Конспект и тесты →</a>`
@@ -52,15 +52,15 @@ function openRound(list){
  if(location.hash==='#exam')render()
  else location.hash='exam'
 }
-function reveal(step){
- state.session.step=step
+function reveal(){
+ state.session.step=1
  save()
  render(false)
- document.querySelector('#stage')?.scrollIntoView({block:'start'})
+ document.querySelector('#grade')?.scrollIntoView({block:'nearest'})
 }
 function gradeTopic(value){
  const r=state.session,id=r.ids[r.pos]
- if(r.step!==2||id==null)return
+ if(!r.step||id==null)return
  oralMarks[id]=value
  if(value===-1)r.repeat.push(id)
  r.pos++
@@ -81,9 +81,9 @@ function guide(t){
  return back('oral'+t.i,course[t.i].name)+`<div class="tag">Слайды ${t.slides}</div>
  <h1 class="prompt">${t.title}</h1>
  ${button('Попробовать ответить','openRound([tickets['+t.id+']])','light')}
- <h2>Как ответить</h2>${outline(t)}
- <h2>Разберём на примере</h2>${proof(t)}
- <details class="card"><summary>Уточнение · ${t.ask}</summary><p>${t.reply}</p></details>
+ ${sample(t)}
+ <details class="card"><summary>Подробнее о методе</summary>${outline(t)}${proof(t)}
+ <h3>${t.ask}</h3><p>${t.reply}</p></details>
  <a class="btn" href="${next?'#topic'+next.id:'#oral'+t.i}">${next?'Следующий вопрос':'К вопросам лекции'} →</a>`
 }
 function exam(){
@@ -92,17 +92,16 @@ function exam(){
  if(doneRound(r))return back('home','Все лекции')+`<div class="tag">Билет завершён</div>
  <h1>Рассказал ${n-r.repeat.length} из ${n}</h1>
  ${r.repeat.length?button('Повторить трудные вопросы · '+r.repeat.length,'openRound(state.session.repeat.map(id=>tickets[id]))'):''}
- <div class="list">${r.ids.map(id=>`<a class="row" href="#topic${id}"><span>${tickets[id].title}<small>${r.repeat.includes(id)?'Повторить':'Рассказал'} · Открыть разбор</small></span></a>`).join('')}</div>${button('Новый билет','newRound()')}`
+ <div class="list">${r.ids.map(id=>`<a class="row" href="#topic${id}"><span>${tickets[id].title}<small>${r.repeat.includes(id)?'Повторить':'Рассказал'} · Открыть ответ</small></span></a>`).join('')}</div>${button('Новый билет','newRound()')}`
  const t=tickets[r.ids[r.pos]]
  return back('home','Сохранить и выйти')+`<div class="line"><b>${course[t.i].name}</b><small>${r.pos+1} / ${n}</small></div>
  ${bar(r.pos+1,n)}
  <h1 class="prompt">${t.title}</h1>
- ${!r.step?'<p class="hint">Ответь вслух своими словами. Объясни идею, как работает метод и приведи пример.</p>'+button('Сверить ответ','reveal(1)'):
- '<div '+(r.step===1?'id="stage"':'')+'><h2>Что важно сказать</h2>'+outline(t)+'</div>'+
- '<details class="card"><summary>Пример и разбор · слайды '+t.slides+'</summary>'+proof(t)+'</details>'+
- '<section class="follow" '+(r.step===2?'id="stage"':'')+'><div class="tag">Уточняющий вопрос</div><h2>'+t.ask+'</h2>'+
- (r.step===1?button('Проверить себя','reveal(2)'):'<p>'+t.reply+'</p>')+'</section>'+
- (r.step===2?'<p class="hint">Получилось объяснить и основной вопрос, и уточнение?</p><div class="row">'+oralButtons('Повторить','gradeTopic(-1)')+button('Рассказал','gradeTopic(1)')+'</div>':'')}`
+ ${!r.step?'<p class="hint">Ответь вслух в одном-двух предложениях.</p>'+button('Сверить ответ','reveal()'):
+ sample(t)+'<div class="row" id="grade">'+oralButtons('Повторить','gradeTopic(-1)')+button('Рассказал','gradeTopic(1)')+'</div>'}`
+}
+function sample(t){
+ return `<section class="follow"><div class="tag">Короткий ответ</div><p>${t.answer}</p></section>`
 }
 
 // Parameters vary only within the worked examples above.
