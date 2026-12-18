@@ -1,4 +1,4 @@
-const topicsFor = i => tickets.filter(t=>t.i===i)
+const topicsFor = i => tickets.filter(t=>t.i===i).sort((a,b)=>parseInt(a.slides)-parseInt(b.slides))
 const oralMarks = state.oralMarks ??= {}
 const selected = () => tickets.filter(t=>!state.coreOnly || t.i<7)
 const hard = () => selected().filter(t=>oralMarks[t.id]===-1)
@@ -29,9 +29,10 @@ function oralLecture(i){
  const a=topicsFor(i)
  return back('home','Все лекции')+`<div class="tag">Лекция ${num(i)}</div><h1>${course[i].name}</h1>
  <p class="hint">Открой короткий ответ или попробуй ответить без подсказок.</p>
- ${button('Ответить на все вопросы','openRound(topicsFor('+i+'))')}
+ ${button('Ответить на все · '+a.length,'openRound(topicsFor('+i+'))')}
+ ${oralButtons('Случайные вопросы · 5','openRound(shuffle(topicsFor('+i+')).slice(0,5))')}
  <div class="list">${a.map(t=>`<a class="row" href="#topic${t.id}"><span class="num">${a.indexOf(t)+1}</span><span><b>${t.title}</b><small>${topicStatus(t)} · Слайды ${t.slides}</small></span><span class="chev">›</span></a>`).join('')}</div>
- <a class="btn light" href="#l${i}">Конспект и тесты →</a>`
+ <a class="btn light" href="#l${i}">Конспект лекции →</a>`
 }
 function pickTicket(){
  return course.slice(0,state.coreOnly?7:9).map((_,i)=>{
@@ -82,8 +83,8 @@ function guide(t){
  <h1 class="prompt">${t.title}</h1>
  ${button('Попробовать ответить','openRound([tickets['+t.id+']])','light')}
  ${sample(t)}
- <details class="card"><summary>Подробнее о методе</summary>${outline(t)}${proof(t)}
- <h3>${t.ask}</h3><p>${t.reply}</p></details>
+ ${t.points?`<details class="card"><summary>Подробнее о методе</summary>${outline(t)}${proof(t)}
+ <h3>${t.ask}</h3><p>${t.reply}</p></details>`:''}
  <a class="btn" href="${next?'#topic'+next.id:'#oral'+t.i}">${next?'Следующий вопрос':'К вопросам лекции'} →</a>`
 }
 function exam(){
