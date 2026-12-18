@@ -87,4 +87,14 @@ nav.innerHTML=[['home','Лекции','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5
 if(top)window.scrollTo(0,0)
 }
 window.onhashchange=()=>{review=false;render()};render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
+if('serviceWorker' in navigator){
+ const sw=navigator.serviceWorker
+ if(sw.controller)sw.addEventListener('controllerchange',()=>{
+  if(location.hash===''||location.hash==='#home')location.reload()
+ },{once:true})
+ sw.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&navigator.onLine)reg.update().catch(()=>{})
+  })
+ })
+}
