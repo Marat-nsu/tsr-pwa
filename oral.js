@@ -18,6 +18,7 @@ function dashboard(){
  <label class="pref"><input type="checkbox" ${state.coreOnly?'':'checked'} onchange="state.coreOnly=!this.checked;save();render(false)">Включить лекции 8 и 9 в новые билеты</label>
  ${resume?oralButtons('Новый билет · '+n+' вопросов','newRound()'):''}
  ${hard().length?oralButtons('Повторить трудные · '+hard().length,'openRound(hard())'):''}
+ <a class="source" href="#library">Читать оригиналы лекций →</a>
  <h2>Вопросы по темам</h2>
  <div class="list">${course.map((c,i)=>{
   const a=topicsFor(i)
@@ -28,11 +29,11 @@ function dashboard(){
 function oralLecture(i){
  const a=topicsFor(i)
  return back('home','Все лекции')+`<div class="tag">Лекция ${num(i)}</div><h1>${course[i].name}</h1>
- <p class="hint">Открой короткий ответ или попробуй ответить без подсказок.</p>
+ <a class="source" href="#slides-${i}-${state.positions?.[i]||1}-oral${i}">Читать оригинал · ${sources[i].pages} стр. →</a>
  ${button('Ответить на все · '+a.length,'openRound(topicsFor('+i+'))')}
  ${oralButtons('Случайные вопросы · 5','openRound(shuffle(topicsFor('+i+')).slice(0,5))')}
- <div class="list">${a.map(t=>`<a class="row" href="#topic${t.id}"><span class="num">${a.indexOf(t)+1}</span><span><b>${t.title}</b><small>${topicStatus(t)} · Слайды ${t.slides}</small></span><span class="chev">›</span></a>`).join('')}</div>
- <a class="btn light" href="#l${i}">Конспект лекции →</a>`
+ <div class="list">${a.map(t=>`<a class="row" href="#topic${t.id}"><span class="num">${a.indexOf(t)+1}</span><span><b>${t.title}</b><small>${topicStatus(t)} · К теме · стр. ${t.slides}</small></span><span class="chev">›</span></a>`).join('')}</div>
+ <a class="btn light" href="#l${i}">Краткий пересказ →</a>`
 }
 function pickTicket(){
  return course.slice(0,state.coreOnly?7:9).map((_,i)=>{
@@ -79,11 +80,12 @@ function proof(t){
 }
 function guide(t){
  const list=topicsFor(t.i),next=list[list.indexOf(t)+1]
- return back('oral'+t.i,course[t.i].name)+`<div class="tag">Слайды ${t.slides}</div>
+ return back('oral'+t.i,course[t.i].name)+`<div class="tag">К теме · стр. ${t.slides}</div>
  <h1 class="prompt">${t.title}</h1>
  ${button('Попробовать ответить','openRound([tickets['+t.id+']])','light')}
  ${sample(t)}
- ${t.points?`<details class="card"><summary>Подробнее о методе</summary>${outline(t)}${proof(t)}
+ ${sourceLink(t,"topic"+t.id)}
+ ${t.points?`<details class="card"><summary>Пояснение тренажёра</summary>${outline(t)}${proof(t)}
  <h3>${t.ask}</h3><p>${t.reply}</p></details>`:''}
  <a class="btn" href="${next?'#topic'+next.id:'#oral'+t.i}">${next?'Следующий вопрос':'К вопросам лекции'} →</a>`
 }
@@ -99,10 +101,11 @@ function exam(){
  ${bar(r.pos+1,n)}
  <h1 class="prompt">${t.title}</h1>
  ${!r.step?'<p class="hint">Ответь вслух в одном-двух предложениях.</p>'+button('Сверить ответ','reveal()'):
- sample(t)+'<div class="row" id="grade">'+oralButtons('Повторить','gradeTopic(-1)')+button('Рассказал','gradeTopic(1)')+'</div>'}`
+ sample(t)+'<div class="row" id="grade">'+oralButtons('Повторить','gradeTopic(-1)')+button('Рассказал','gradeTopic(1)')+'</div>'}
+ ${sourceLink(t,'exam')}`
 }
 function sample(t){
- return `<section class="follow"><div class="tag">Короткий ответ</div><p>${t.answer}</p></section>`
+ return `<section class="follow"><div class="tag">Вариант ответа</div><p>${t.answer}</p></section>`
 }
 
 // Parameters vary only within the worked examples above.
@@ -149,6 +152,9 @@ function experiment(id){
  <input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="this.previousElementSibling.value=this.value;this.parentElement.nextElementSibling.innerHTML=plot(${id},+this.value)"></label><div>${plot(id,v)}</div></div>`
 }
 function oralPage(h){
+ if(h==='library')return library()
+ const match=/^slides-([0-8])-(\d+)-(library|exam|topic\d+|oral[0-8]|l[0-8])$/.exec(h)
+ if(match)return reader(+match[1],+match[2],match[3])
  if(h==='exam')return exam()
  if(/^oral[0-8]$/.test(h))return oralLecture(+h.slice(4))
  if(/^topic\d+$/.test(h)&&tickets[+h.slice(5)])return guide(tickets[+h.slice(5)])

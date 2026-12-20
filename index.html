@@ -39,5 +39,20 @@
 .line small{white-space:nowrap}
 .hero .tag{position:relative;width:fit-content;background:#123e34}
 @media(max-width:390px){.hero .tag{font-size:10px}.row .btn{padding:13px 8px}.equation{font-size:16px}}
+
+[hidden]{display:none!important}
+.source{display:block;color:#17533e;font-weight:600;padding:14px 0}
+#reader h2{margin:8px 0 16px}
+#reader #reading{overflow-wrap:anywhere}
+#paper{overflow:auto;max-height:62vh;border:1px solid #dfe6dc;background:white;border-radius:10px}
+#paper canvas{display:block;width:100%}
+#paper.zoom canvas{width:210%}
+.pager{display:flex;align-items:center;gap:8px;margin-top:12px}
+.pager button{border-radius:14px;padding:8px 18px;font-size:21px}
+.pager button:disabled{opacity:.35}
+.pager select{min-width:0;margin:0;text-align:center;padding:12px 4px}
+#related:empty{display:none}
+#reader .btn{padding:12px 4px}
+#reader .row{gap:6px}
 </style>
-<main id="root"></main><nav id="nav"></nav><script src="course.js"></script><script src="vendor/katex.min.js"></script><script src="tickets.js"></script><script src="app.js"></script><script src="oral.js"></script></html>
+<main id="root"></main><nav id="nav"></nav><script src="course.js"></script><script src="vendor/katex.min.js"></script><script src="tickets.js"></script><script src="app.js"></script><script src="reader.js"></script><script src="oral.js"></script></html>
