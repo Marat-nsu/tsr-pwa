@@ -29,7 +29,7 @@ function lesson(i){
  <button aria-pressed="${!review}" onclick="study(${i},${n})">Изучить</button>
  <button aria-pressed="${review}" onclick="review=true;render()">Повторить</button>
  </div>`
- const heading=back('home','Все лекции')+`<div class="tag">Лекция ${num(i)} · слайды ${c.pages}</div><h1>${c.name}</h1>`+tabs
+ const heading=back('oral'+i,'К вопросам')+`<div class="tag">Конспект · пересказ</div><h1>${c.name}</h1><a class="source" href="#slides-${i}-1-l${i}">Читать оригинал →</a>`+tabs
  const testsHtml=`<a class="btn light" href="#oral${i}">Вопросы лекции · ${topicsFor(i).length}</a>`
  const finish=button(state.read[i]?'✓ Прочитано':'Отметить прочитанным','mark('+i+')','light')+'<a class="btn" href="#'+((i===6||i===8)?'tests':'l'+(i+1))+'">'+((i===6||i===8)?'К тренировке':'Дальше · '+course[i+1]?.name)+' →</a>'
  if(review)return heading+testsHtml+topics.map(([t,,,,,a],j)=>`<article><h3>${t}</h3><p>${a}</p><button class="jump" onclick="study(${i},${j})">Разобрать пример →</button></article>`).join('')+finish
@@ -37,7 +37,7 @@ function lesson(i){
  const page=`<section class="study"><h2>${title}</h2><p>${idea}</p>
  <div class="example"><b>Пример</b><p>${example}</p><div class="math">${formula}</div></div>
  <p>${why}</p>
- <aside><div class="tag">Ответ на экзамене</div>${answerText}</aside></section>`
+ <aside><div class="tag">Коротко</div>${answerText}</aside></section>`
  const prev=n?button('← Назад','study('+i+','+(n-1)+')','light'):''
  const forward=last?button('Повторить','review=true;render()'):button('Дальше →','study('+i+','+(n+1)+')')
  return heading+contents+bar(n+1,topics.length)+page+'<div class="row">'+prev+forward+'</div>'+testsHtml+(last?finish:'')
@@ -80,11 +80,14 @@ function tests(){
  <h2>По одной лекции</h2><div class="list">${course.map((c,i)=>`<a class="row" href="#oral${i}"><span class="num">${num(i)}</span><span>${c.name}<small>Вопросов · ${topicsFor(i).length}</small></span></a>`).join('')}</div>`
 }
 function render(top=true){
+closeReader()
 let h=location.hash.slice(1)||'home',l=/^l[0-8]$/.test(h)
 root.innerHTML='<header><a class="row" href="#home"><img src="192.png" alt="">ММО / Экзамен</a><button aria-label="Об установке" onclick="location.hash=\'help\'">?</button></header>'+(l?lesson(+h[1]):h==='bank'?bank():(h==='tests'||h==='quiz')?tests():h==='help'?back('home','К лекциям')+'<h1>На телефоне</h1><div class="card"><p><b>iPhone</b> · В Safari нажми «Поделиться» → «На экран Домой».</p><p><b>Android</b> · В меню Chrome выбери «Добавить на главный экран» → «Установить».</p><p>Открой приложение с иконки при подключении к сети. Прогресс хранится только в этом браузере или установленном приложении. Учитывается последний ответ на каждый вопрос.</p><p id="offline">Проверяю доступность офлайн…</p></div>':oralPage(h))
 if(!local)root.insertAdjacentHTML('beforeend','<small>Хранилище недоступно. Прогресс сохранится только до закрытия страницы.</small>');if(h==='bank'){root.querySelector('input').value=term;let a=root.querySelectorAll('select');a[0].value=cat;a[1].value=filter;results()}
 if(h==='help'&&'caches' in window)caches.match('./index.html').then(r=>{let p=document.querySelector('#offline');if(p)p.textContent=r?'Конспекты и вопросы доступны офлайн.':'Офлайн-копия ещё не готова.'})
-nav.innerHTML=[['home','Лекции','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],['tests','Тренировка','M14 2L4 14H11L10 22L20 9H13Z'],['bank','Вопросы','M8 5H22M8 12H22M8 19H22M2 5H3M2 12H3M2 19H3']].map(([k,t,d])=>'<a class="'+((l||/^(oral|topic|exam)/.test(h)?'home':h==='quiz'?'tests':h)===k?'active':'')+'" href="#'+k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'+t+'</a>').join('')
+nav.innerHTML=[['home','Главная','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],['library','Слайды','M3 4H21V18H3ZM7 21H17M12 18V21'],['tests','Тренировка','M14 2L4 14H11L10 22L20 9H13Z'],['bank','Вопросы','M8 5H22M8 12H22M8 19H22M2 5H3M2 12H3M2 19H3']].map(([k,t,d])=>'<a class="'+((l||/^(oral|topic|exam)/.test(h)?'home':h==='quiz'?'tests':h.startsWith('slides-')?'library':h)===k?'active':'')+'" href="#'+k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'+t+'</a>').join('')
+if(h==="library")checkLibrary()
+if(root.querySelector("#reader"))openPdf(root.querySelector("#reader"))
 if(top)window.scrollTo(0,0)
 }
 window.onhashchange=()=>{review=false;render()};document.addEventListener('DOMContentLoaded',()=>render())

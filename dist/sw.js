@@ -1,4 +1,4 @@
-const key='tsr-v8',assets=['./oral.js','./tickets.js','./vendor/katex.min.js','./index.html','./app.js','./course.js','./manifest.webmanifest','./192.png','./180.png','./512.png']
+const key='tsr-v9',assets=['./reader.js','./vendor/pdfjs/build/pdf.min.mjs','./vendor/pdfjs/build/pdf.worker.min.mjs','./oral.js','./tickets.js','./vendor/katex.min.js','./index.html','./app.js','./course.js','./manifest.webmanifest','./192.png','./180.png','./512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Fetch a fresh release even if the previous files are still in the HTTP cache.
  const cache=await caches.open(key)
